@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#7ec8a0" />
+    <meta name="description" content="아이가 직접 색칠하거나 종이 도안을 찍으면 공작새, 암컷 공작, 닭, 오리가 3D 숲속 정원에서 깨어나 돌아다니는 아이패드용 색칠 놀이 게임입니다." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="새들의 정원" />
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+    <link rel="apple-touch-icon" href="./icon-192.png" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <title>새들의 3D 정원 - Birds Garden</title>
+  </head>
+  <body>
+    <div id="app">
+      <!-- Fullscreen 3D Garden Canvas Container -->
+      <div id="garden-container" aria-label="3D 새들의 숲속 정원"></div>
+
+      <!-- Subtle floating HUD over the 3D scene -->
+      <header class="hud-top">
+        <div class="hud-group-left">
+          <h1 class="sr-only">새들의 3D 정원</h1>
+          <div id="bird-counter" class="pill-badge" aria-live="polite">
+            <span class="pill-icon" aria-hidden="true">🐦</span>
+            <span id="bird-count-text">4</span>
+            <span class="pill-unit">마리</span>
+          </div>
+          <div id="garden-hint" class="pill-hint" aria-live="polite">
+            새 친구를 톡! 잔디·연못을 톡!
+          </div>
+        </div>
+        <div class="hud-group-right">
+          <button
+            id="btn-reset-garden"
+            class="icon-btn"
+            type="button"
+            aria-label="정원 새로 꾸미기"
+            title="정원 새로 꾸미기"
+          >
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+          </button>
+          <button
+            id="btn-sound-toggle"
+            class="icon-btn"
+            type="button"
+            aria-label="소리 켜기/끄기"
+            aria-pressed="true"
+            title="소리 켜기/끄기"
+          >
+            <svg id="icon-sound-on" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+            </svg>
+            <svg id="icon-sound-off" class="hidden" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" />
+              <line x1="23" y1="9" x2="17" y2="15" />
+              <line x1="17" y1="9" x2="23" y2="15" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Hatch Celebration Banner -->
+      <div id="hatch-toast" class="hatch-toast hidden" aria-live="polite">
+        <span class="hatch-sparkle">✨</span>
+        <span id="hatch-toast-text">마법 알이 깨어나요!</span>
+        <span class="hatch-sparkle">✨</span>
+      </div>
+
+      <!-- Bottom-center big + button -->
+      <div class="hud-bottom">
+        <button
+          id="btn-add-bird"
+          class="fab-add"
+          type="button"
+          aria-label="새 친구 추가하기"
+          aria-haspopup="dialog"
+        >
+          <span class="fab-plus" aria-hidden="true">+</span>
+          <span class="fab-label">새 친구</span>
+        </button>
+      </div>
+
+      <!-- Unified Bird Species + Action Chooser Dialog -->
+      <div id="chooser-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="chooser-title">
+        <div class="chooser-sheet">
+          <div class="chooser-header">
+            <h2 id="chooser-title">어떤 새 친구를 만들까?</h2>
+            <button id="btn-close-chooser" class="icon-btn icon-btn-sm" type="button" aria-label="닫기">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round">
+                <line x1="6" y1="6" x2="18" y2="18" />
+                <line x1="18" y1="6" x2="6" y2="18" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Top: 4 Bird Species Selector -->
+          <div class="species-grid" id="chooser-species-grid" role="group" aria-label="새 종류 고르기">
+            <button class="species-card active" data-species="peacock" type="button" aria-pressed="true">
+              <span class="species-emoji" aria-hidden="true">🦚</span>
+              <span class="species-name">수컷 공작</span>
+              <span class="species-tag">화려한 꼬리</span>
+            </button>
+            <button class="species-card" data-species="peahen" type="button" aria-pressed="false">
+              <span class="species-emoji" aria-hidden="true">🪶</span>
+              <span class="species-name">암컷 공작</span>
+              <span class="species-tag">우아한 깃털</span>
+            </button>
+            <button class="species-card" data-species="chicken" type="button" aria-pressed="false">
+              <span class="species-emoji" aria-hidden="true">🐔</span>
+              <span class="species-name">닭</span>
+              <span class="species-tag">통통 꼬꼬댁</span>
+            </button>
+            <button class="species-card" data-species="duck" type="button" aria-pressed="false">
+              <span class="species-emoji" aria-hidden="true">🦆</span>
+              <span class="species-name">오리</span>
+              <span class="species-tag">연못 첨벙첨벙</span>
+            </button>
+          </div>
+
+          <!-- Bottom: 3 Creation Modes -->
+          <div class="chooser-cards">
+            <button id="btn-open-draw" class="chooser-card card-draw" type="button">
+              <span class="card-emoji" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="52" height="52">
+                  <path d="M12 52l6-18L44 8l12 12-26 26-18 6z" fill="#ff9f43" stroke="#5b3d28" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M44 8l12 12-6 6-12-12 6-6z" fill="#ff6b6b" stroke="#5b3d28" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M12 52l6-18 12 12-18 6z" fill="#ffeaa7" stroke="#5b3d28" stroke-width="3.5" stroke-linejoin="round"/>
+                  <path d="M12 52l4-10 6 6-10 4z" fill="#5b3d28"/>
+                  <circle cx="52" cy="48" r="5" fill="#ffd93d" stroke="#5b3d28" stroke-width="2.5"/>
+                  <circle cx="20" cy="14" r="4" fill="#4ecdc4" stroke="#5b3d28" stroke-width="2.5"/>
+                </svg>
+              </span>
+              <span class="card-title">직접 그리기</span>
+              <span class="card-desc">애플펜슬 · 손가락 색칠</span>
+            </button>
+
+            <button id="btn-open-scan" class="chooser-card card-scan" type="button">
+              <span class="card-emoji" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="52" height="52">
+                  <rect x="8" y="18" width="48" height="34" rx="8" fill="#54a0ff" stroke="#5b3d28" stroke-width="3.5"/>
+                  <path d="M22 18l4-7h12l4 7" fill="#54a0ff" stroke="#5b3d28" stroke-width="3.5" stroke-linejoin="round"/>
+                  <circle cx="32" cy="35" r="11" fill="#fff8e7" stroke="#5b3d28" stroke-width="3.5"/>
+                  <circle cx="32" cy="35" r="6" fill="#2e86de"/>
+                  <circle cx="29" cy="32" r="2.2" fill="#ffffff"/>
+                  <circle cx="48" cy="25" r="3" fill="#ffd93d"/>
+                </svg>
+              </span>
+              <span class="card-title">사진 찍기</span>
+              <span class="card-desc">종이에 칠한 그림 스캔</span>
+            </button>
+
+            <button id="btn-open-print" class="chooser-card card-print" type="button">
+              <span class="card-emoji" aria-hidden="true">
+                <svg viewBox="0 0 64 64" width="52" height="52">
+                  <rect x="16" y="8" width="32" height="20" rx="3" fill="#fffdf5" stroke="#5b3d28" stroke-width="3.5"/>
+                  <rect x="8" y="24" width="48" height="22" rx="6" fill="#7bed9f" stroke="#5b3d28" stroke-width="3.5"/>
+                  <rect x="16" y="38" width="32" height="18" rx="3" fill="#fffdf5" stroke="#5b3d28" stroke-width="3.5"/>
+                  <line x1="22" y1="45" x2="42" y2="45" stroke="#a88b73" stroke-width="3" stroke-linecap="round"/>
+                  <line x1="22" y1="51" x2="36" y2="51" stroke="#a88b73" stroke-width="3" stroke-linecap="round"/>
+                  <circle cx="48" cy="32" r="3" fill="#ffd93d"/>
+                </svg>
+              </span>
+              <span class="card-title">도안 인쇄</span>
+              <span class="card-desc">A4 색칠 종이 만들기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dynamic Modal Mounts -->
+      <div id="coloring-root"></div>
+      <div id="scanner-root"></div>
+      <div id="print-root"></div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

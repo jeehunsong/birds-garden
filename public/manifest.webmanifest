@@ -1,0 +1,31 @@
+{
+  "name": "새들의 3D 정원 - Birds Garden",
+  "short_name": "새들의 정원",
+  "description": "아이가 직접 색칠한 공작새, 암컷 공작, 닭, 오리가 3D 숲속 정원에서 깨어나 돌아다니는 색칠 놀이 앱",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#f7f1e3",
+  "theme_color": "#7ec8a0",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
