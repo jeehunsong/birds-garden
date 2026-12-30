@@ -28,44 +28,58 @@ function createFeatherBladeGeometry(species, index) {
   const halfAngle = (dim.halfDeg * Math.PI) / 180;
   const radialSegs = 6;
   const arcSegs = 6;
+  const halfThickness = 0.0025;
 
   const positions = [];
   const uvs = [];
   const indices = [];
 
-  for (let ri = 0; ri <= radialSegs; ri++) {
-    const rt = ri / radialSegs;
-    const rUV = rInnerUV + (rOuterUV - rInnerUV) * rt;
-    const rW = dim.rIn + (dim.rOut - dim.rIn) * rt;
-    const widthScale = THREE.MathUtils.lerp(dim.wStart, dim.wEnd, rt);
-    for (let ai = 0; ai <= arcSegs; ai++) {
-      const at = ai / arcSegs;
-      const deltaA = -halfAngle + halfAngle * 2 * at;
-      const worldDeltaA = deltaA * widthScale;
-
-      const lx = Math.sin(worldDeltaA) * rW;
-      const ly = Math.cos(worldDeltaA) * rW;
-      const lz = Math.sin(rt * Math.PI) * dim.cup - Math.abs(at - 0.5) * 0.04;
-      positions.push(lx, ly, lz);
-
-      const ca = angleRad + deltaA;
-      const px = cfg.tailPivot.x + Math.cos(ca) * rUV;
-      const py = cfg.tailPivot.y + Math.sin(ca) * rUV;
-      const u = px / TEMPLATE_SIZE;
-      const v = 1 - py / TEMPLATE_SIZE;
-      uvs.push(u, v);
-    }
-  }
-
   const rowLen = arcSegs + 1;
-  for (let ri = 0; ri < radialSegs; ri++) {
-    for (let ai = 0; ai < arcSegs; ai++) {
-      const a = ri * rowLen + ai;
-      const b = a + 1;
-      const c = a + rowLen;
-      const d = c + 1;
-      indices.push(a, c, b);
-      indices.push(b, c, d);
+  const vertsPerSide = (radialSegs + 1) * rowLen;
+
+  // Build explicit front (+Z) and back (-Z) surfaces with genuine outward normals
+  // so both sides render crisply on all WebGL/Safari GPUs.
+  for (let sideIdx = 0; sideIdx < 2; sideIdx++) {
+    const zOffset = sideIdx === 0 ? halfThickness : -halfThickness;
+    for (let ri = 0; ri <= radialSegs; ri++) {
+      const rt = ri / radialSegs;
+      const rUV = rInnerUV + (rOuterUV - rInnerUV) * rt;
+      const rW = dim.rIn + (dim.rOut - dim.rIn) * rt;
+      const widthScale = THREE.MathUtils.lerp(dim.wStart, dim.wEnd, rt);
+      for (let ai = 0; ai <= arcSegs; ai++) {
+        const at = ai / arcSegs;
+        const deltaA = -halfAngle + halfAngle * 2 * at;
+        const worldDeltaA = deltaA * widthScale;
+
+        const lx = Math.sin(worldDeltaA) * rW;
+        const ly = Math.cos(worldDeltaA) * rW;
+        const lz = Math.sin(rt * Math.PI) * dim.cup - Math.abs(at - 0.5) * 0.04 + zOffset;
+        positions.push(lx, ly, lz);
+
+        const ca = angleRad + deltaA;
+        const px = cfg.tailPivot.x + Math.cos(ca) * rUV;
+        const py = cfg.tailPivot.y + Math.sin(ca) * rUV;
+        const u = px / TEMPLATE_SIZE;
+        const v = 1 - py / TEMPLATE_SIZE;
+        uvs.push(u, v);
+      }
+    }
+
+    const base = sideIdx * vertsPerSide;
+    for (let ri = 0; ri < radialSegs; ri++) {
+      for (let ai = 0; ai < arcSegs; ai++) {
+        const a = base + ri * rowLen + ai;
+        const b = a + 1;
+        const c = a + rowLen;
+        const d = c + 1;
+        if (sideIdx === 0) {
+          indices.push(a, b, c);
+          indices.push(b, d, c);
+        } else {
+          indices.push(a, c, b);
+          indices.push(b, c, d);
+        }
+      }
     }
   }
 
@@ -450,15 +464,23 @@ export class Bird3D {
     const mid = (count - 1) / 2;
     const fanStepDeg = this.species === 'peacock' ? 19.0 : isPeahen ? 17.5 : isChicken ? 22.0 : 20.0;
 
+    // Distinct Z offsets (>= 0.008 apart) so double-sided blades never z-fight even when folded
+    const zDepthMaps = {
+      7: [-0.042, -0.026, -0.010, 0.008, -0.002, -0.018, -0.034],
+      5: [-0.026, -0.010, 0.008, -0.002, -0.018],
+      3: [-0.012, 0.008, -0.002],
+    };
+    const zMap = zDepthMaps[count];
+
     for (let i = 0; i < count; i++) {
       const bladePivot = new THREE.Group();
-      const distFromMid = Math.abs(i - mid);
-      bladePivot.position.set(0, 0, -distFromMid * 0.012 + i * 0.002);
+      const zOff = zMap ? zMap[i] : -Math.abs(i - mid) * 0.016 + (i > mid ? 0.008 : 0);
+      bladePivot.position.set(0, 0, zOff);
 
       const bladeGeo = createFeatherBladeGeometry(this.species, i);
       const bladeMat = new THREE.MeshStandardMaterial({
         map: this.featherTextures[i],
-        side: THREE.DoubleSide,
+        side: THREE.FrontSide,
         alphaTest: 0.25,
         roughness: 0.58,
         metalness: 0.05,

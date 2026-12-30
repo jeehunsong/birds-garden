@@ -504,6 +504,8 @@ export class ColoringModal {
   }
 
   open(species = this.species) {
+    this.activePointerId = null;
+    this.lastPt = null;
     this.isOpen = true;
     this.setSpecies(species, true);
     this.overlay.classList.remove('hidden');

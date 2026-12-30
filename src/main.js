@@ -162,6 +162,21 @@ window.__birdsGarden = {
   },
 };
 
+// Prevent iPadOS/iOS Safari accidental double-tap & pinch-to-zoom
+for (const evt of ['gesturestart', 'gesturechange', 'gestureend']) {
+  document.addEventListener(evt, (e) => e.preventDefault(), { passive: false });
+}
+document.addEventListener(
+  'touchstart',
+  (e) => {
+    if (e.touches.length > 1) {
+      e.preventDefault();
+    }
+  },
+  { passive: false }
+);
+document.addEventListener('dblclick', (e) => e.preventDefault(), { passive: false });
+
 // Register Service Worker safely for iPad Home Screen PWA
 if (
   'serviceWorker' in navigator &&

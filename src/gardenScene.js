@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { Bird3D } from './bird3D.js';
 import { getSpeciesConfig } from './birdTemplates.js';
 
@@ -159,18 +158,18 @@ export class GardenScene {
     this.motes = null;
     this.hatchSequence = null;
     this.cameraGoal = null;
+    this.cameraLookAt = new THREE.Vector3(0.3, 1.05, 0);
+    this._desiredCamPos = new THREE.Vector3();
+    this._desiredLookAt = new THREE.Vector3();
     this.clock = new THREE.Clock();
     this.elapsed = 0;
     this.rafId = null;
 
     this.raycaster = new THREE.Raycaster();
-    this.pointerDownPos = null;
-    this.pointerMoved = false;
 
     this._initRenderer();
     this._initScene();
     this._initEnvironment();
-    this._initControls();
     this._bindEvents();
 
     this.starTex = createParticleTexture('star');
@@ -205,7 +204,8 @@ export class GardenScene {
       (this.container.clientWidth || window.innerWidth) /
       (this.container.clientHeight || window.innerHeight);
     this.camera = new THREE.PerspectiveCamera(46, aspect, 0.2, 120);
-    this.camera.position.set(0.5, 5.2, 12.8);
+    this.camera.position.set(0.3, 5.5, 12.6);
+    this.camera.lookAt(this.cameraLookAt);
 
     const hemi = new THREE.HemisphereLight(0xfffdf2, 0x73b868, 0.95);
     this.scene.add(hemi);
@@ -577,42 +577,13 @@ export class GardenScene {
     return g;
   }
 
-  _initControls() {
-    this.controls = new OrbitControls(this.camera, this.renderer.domElement);
-    this.controls.enableDamping = true;
-    this.controls.dampingFactor = 0.06;
-    this.controls.target.set(0.3, 1.0, 0);
-    this.controls.minDistance = 5.2;
-    this.controls.maxDistance = 20.5;
-    this.controls.minPolarAngle = Math.PI * 0.14;
-    this.controls.maxPolarAngle = Math.PI * 0.46;
-    this.controls.enablePan = false;
-    this.controls.update();
-  }
-
   _bindEvents() {
     const dom = this.renderer.domElement;
     dom.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      e.preventDefault();
       this.sound.unlock();
-      this.pointerDownPos = { x: e.clientX, y: e.clientY };
-      this.pointerMoved = false;
-      if (this.cameraGoal && !this.hatchSequence) {
-        this.cameraGoal = null;
-      }
-    });
-
-    dom.addEventListener('pointermove', (e) => {
-      if (!this.pointerDownPos) return;
-      if (Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y) > 12) {
-        this.pointerMoved = true;
-      }
-    });
-
-    dom.addEventListener('pointerup', (e) => {
-      if (this.pointerDownPos && !this.pointerMoved) {
-        this._handleTap(e.clientX, e.clientY);
-      }
-      this.pointerDownPos = null;
+      this._handleTap(e.clientX, e.clientY);
     });
 
     this._onResize = () => this.resize();
@@ -1003,10 +974,8 @@ export class GardenScene {
       if (h.t >= 2.2) {
         this._cleanupHatch();
         this.onHatchBanner(null);
-        this.cameraGoal = {
-          pos: new THREE.Vector3(0.5, 5.8, 12.8),
-          target: new THREE.Vector3(0.3, 1.0, 0),
-        };
+        // Smoothly pull camera back to the gentle swaying garden viewpoint
+        this.cameraGoal = null;
       }
     }
   }
@@ -1037,10 +1006,7 @@ export class GardenScene {
       this.addBirdInstant(tex, pos, idx === 0);
     });
 
-    this.cameraGoal = {
-      pos: new THREE.Vector3(0.5, 5.2, 12.8),
-      target: new THREE.Vector3(0.3, 1.0, 0),
-    };
+    this.cameraGoal = null;
   }
 
   _animate() {
@@ -1149,20 +1115,25 @@ export class GardenScene {
 
     this._updateHatch(dt);
 
+    // Fixed storybook camera with gentle ambient sway (or smooth hatch close-up)
     if (this.cameraGoal) {
       this.camera.position.lerp(this.cameraGoal.pos, Math.min(1, dt * 3.0));
-      this.controls.target.lerp(this.cameraGoal.target, Math.min(1, dt * 3.5));
-      if (
-        this.camera.position.distanceTo(this.cameraGoal.pos) < 0.08 &&
-        this.controls.target.distanceTo(this.cameraGoal.target) < 0.06
-      ) {
-        if (!this.hatchSequence) {
-          this.cameraGoal = null;
-        }
-      }
+      this.cameraLookAt.lerp(this.cameraGoal.target, Math.min(1, dt * 3.5));
+    } else {
+      const swayAzimuth = Math.sin(this.elapsed * 0.24) * 0.13; // ~±7.5° gentle sway
+      const swayRadius = 12.6 + Math.cos(this.elapsed * 0.19) * 0.28;
+      const swayY = 5.5 + Math.sin(this.elapsed * 0.37) * 0.22;
+      this._desiredCamPos.set(
+        0.3 + Math.sin(swayAzimuth) * swayRadius,
+        swayY,
+        Math.cos(swayAzimuth) * swayRadius
+      );
+      this._desiredLookAt.set(0.3 + Math.sin(swayAzimuth * 0.5) * 0.25, 1.05, 0);
+      this.camera.position.lerp(this._desiredCamPos, Math.min(1, dt * 2.5));
+      this.cameraLookAt.lerp(this._desiredLookAt, Math.min(1, dt * 3.0));
     }
 
-    this.controls.update();
+    this.camera.lookAt(this.cameraLookAt);
     this.renderer.render(this.scene, this.camera);
   }
 
@@ -1170,7 +1141,6 @@ export class GardenScene {
     if (this.rafId) cancelAnimationFrame(this.rafId);
     window.removeEventListener('resize', this._onResize);
     this._cleanupHatch();
-    this.controls.dispose();
     this.renderer.dispose();
   }
 }

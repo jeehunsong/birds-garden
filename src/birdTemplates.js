@@ -219,38 +219,65 @@ function traceInnerPetal(ctx, cfg) {
   ctx.closePath();
 }
 
-function buildWingLocalPath(species) {
+function buildWingLocalPath(species, side = 1) {
   const p = new Path2D();
   if (species === 'duck') {
-    // Smooth cozy paddle wing
-    p.moveTo(-6, -28);
-    p.bezierCurveTo(46, -46, 128, -32, 162, 2);
-    p.bezierCurveTo(176, 18, 166, 48, 134, 58);
-    p.bezierCurveTo(96, 72, 42, 74, 10, 62);
-    p.bezierCurveTo(-12, 52, -16, 12, -6, -28);
+    if (side >= 0) {
+      p.moveTo(-6, -28);
+      p.bezierCurveTo(46, -46, 128, -32, 162, 2);
+      p.bezierCurveTo(176, 18, 166, 48, 134, 58);
+      p.bezierCurveTo(96, 72, 42, 74, 10, 62);
+      p.bezierCurveTo(-12, 52, -16, 12, -6, -28);
+    } else {
+      // Reversed mirrored coordinates so winding stays clockwise (+1)
+      p.moveTo(6, -28);
+      p.bezierCurveTo(16, 12, 12, 52, -10, 62);
+      p.bezierCurveTo(-42, 74, -96, 72, -134, 58);
+      p.bezierCurveTo(-166, 48, -176, 18, -162, 2);
+      p.bezierCurveTo(-128, -32, -46, -46, 6, -28);
+    }
     p.closePath();
     return p;
   }
   if (species === 'chicken') {
-    // Plump scalloped farm wing
-    p.moveTo(-6, -28);
-    p.bezierCurveTo(48, -46, 122, -36, 158, -4);
-    p.bezierCurveTo(170, 8, 166, 32, 140, 42);
-    p.quadraticCurveTo(118, 56, 98, 46);
-    p.quadraticCurveTo(76, 72, 46, 66);
-    p.quadraticCurveTo(22, 82, 0, 68);
-    p.bezierCurveTo(-14, 58, -16, 14, -6, -28);
+    if (side >= 0) {
+      p.moveTo(-6, -28);
+      p.bezierCurveTo(48, -46, 122, -36, 158, -4);
+      p.bezierCurveTo(170, 8, 166, 32, 140, 42);
+      p.quadraticCurveTo(118, 56, 98, 46);
+      p.quadraticCurveTo(76, 72, 46, 66);
+      p.quadraticCurveTo(22, 82, 0, 68);
+      p.bezierCurveTo(-14, 58, -16, 14, -6, -28);
+    } else {
+      p.moveTo(6, -28);
+      p.bezierCurveTo(16, 14, 14, 58, 0, 68);
+      p.quadraticCurveTo(-22, 82, -46, 66);
+      p.quadraticCurveTo(-76, 72, -98, 46);
+      p.quadraticCurveTo(-118, 56, -140, 42);
+      p.bezierCurveTo(-166, 32, -170, 8, -158, -4);
+      p.bezierCurveTo(-122, -36, -48, -46, 6, -28);
+    }
     p.closePath();
     return p;
   }
   // Peacock & Peahen graceful scalloped wing
-  p.moveTo(-6, -24);
-  p.bezierCurveTo(48, -42, 128, -38, 174, -10);
-  p.bezierCurveTo(186, 0, 180, 26, 154, 34);
-  p.quadraticCurveTo(132, 46, 114, 34);
-  p.quadraticCurveTo(96, 62, 68, 56);
-  p.quadraticCurveTo(48, 86, 16, 78);
-  p.bezierCurveTo(-10, 70, -18, 22, -6, -24);
+  if (side >= 0) {
+    p.moveTo(-6, -24);
+    p.bezierCurveTo(48, -42, 128, -38, 174, -10);
+    p.bezierCurveTo(186, 0, 180, 26, 154, 34);
+    p.quadraticCurveTo(132, 46, 114, 34);
+    p.quadraticCurveTo(96, 62, 68, 56);
+    p.quadraticCurveTo(48, 86, 16, 78);
+    p.bezierCurveTo(-10, 70, -18, 22, -6, -24);
+  } else {
+    p.moveTo(6, -24);
+    p.bezierCurveTo(18, 22, 10, 70, -16, 78);
+    p.quadraticCurveTo(-48, 86, -68, 56);
+    p.quadraticCurveTo(-96, 62, -114, 34);
+    p.quadraticCurveTo(-132, 46, -154, 34);
+    p.bezierCurveTo(-180, 26, -186, 0, -174, -10);
+    p.bezierCurveTo(-128, -38, -48, -42, 6, -24);
+  }
   p.closePath();
   return p;
 }
@@ -435,14 +462,13 @@ export function clipToBirdMask(ctx, species = 'peacock', size = TEMPLATE_SIZE) {
     path.addPath(lobeBase, m);
   }
 
-  // Spread wings
-  const wingBase = buildWingLocalPath(cfg.id);
+  // Spread wings (both wound clockwise so nonzero clip never cancels where wing meets body)
   for (const side of [-1, 1]) {
     const mw = new DOMMatrix()
       .scale(s, s)
       .translate(512 + side * cfg.wingShoulder.dx, cfg.wingShoulder.y)
-      .scale(side * cfg.wingShoulder.scaleX, cfg.wingShoulder.scaleY);
-    path.addPath(wingBase, mw);
+      .scale(cfg.wingShoulder.scaleX, cfg.wingShoulder.scaleY);
+    path.addPath(buildWingLocalPath(cfg.id, side), mw);
   }
 
   // Body
