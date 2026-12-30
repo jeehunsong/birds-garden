@@ -229,42 +229,52 @@ export class SoundEngine {
   playPeacockChirp() {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;
-    // Cute playful peacock "ki-ri-ing!" melody
-    const freqs = [
-      { f0: 660, f1: 1120, dt: 0, dur: 0.14 },
-      { f0: 880, f1: 1380, dt: 0.11, dur: 0.2 },
-    ];
-    for (const seg of freqs) {
-      const st = t + seg.dt;
-      const osc = this.ctx.createOscillator();
-      const g = this.ctx.createGain();
-      osc.type = 'sine';
-      osc.frequency.setValueAtTime(seg.f0, st);
-      osc.frequency.exponentialRampToValueAtTime(seg.f1, st + seg.dur * 0.55);
-      osc.frequency.exponentialRampToValueAtTime(seg.f1 * 0.9, st + seg.dur);
-      g.gain.setValueAtTime(0.001, st);
-      g.gain.linearRampToValueAtTime(0.18, st + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.001, st + seg.dur + 0.02);
-      osc.connect(g).connect(this.masterGain);
-      osc.start(st);
-      osc.stop(st + seg.dur + 0.03);
-    }
+    // Expressive storybook peacock "꾸~악!" call (nasal horn-like formant sweep)
+    const osc = this.ctx.createOscillator();
+    const osc2 = this.ctx.createOscillator();
+    const vibrato = this.ctx.createOscillator();
+    const vibGain = this.ctx.createGain();
+    const filter = this.ctx.createBiquadFilter();
+    const g = this.ctx.createGain();
 
-    // Gentle fan shimmer
-    const sparkle = [1046.5, 1318.5, 1567.98];
-    sparkle.forEach((f, i) => {
-      const st = t + 0.05 + i * 0.055;
-      const o = this.ctx.createOscillator();
-      const og = this.ctx.createGain();
-      o.type = 'triangle';
-      o.frequency.setValueAtTime(f, st);
-      og.gain.setValueAtTime(0.001, st);
-      og.gain.linearRampToValueAtTime(0.06, st + 0.015);
-      og.gain.exponentialRampToValueAtTime(0.001, st + 0.26);
-      o.connect(og).connect(this.masterGain);
-      o.start(st);
-      o.stop(st + 0.28);
-    });
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(340, t);
+    osc.frequency.exponentialRampToValueAtTime(590, t + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(520, t + 0.28);
+    osc.frequency.exponentialRampToValueAtTime(360, t + 0.44);
+
+    // Slight harmonic richness for peacock nasal honk/squawk
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(680, t);
+    osc2.frequency.exponentialRampToValueAtTime(1180, t + 0.14);
+    osc2.frequency.exponentialRampToValueAtTime(720, t + 0.44);
+
+    vibrato.type = 'sine';
+    vibrato.frequency.value = 28;
+    vibGain.gain.value = 18;
+    vibrato.connect(vibGain).connect(osc.frequency);
+
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(820, t);
+    filter.frequency.exponentialRampToValueAtTime(1680, t + 0.15);
+    filter.frequency.exponentialRampToValueAtTime(980, t + 0.44);
+    filter.Q.value = 3.2;
+
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.32, t + 0.04);
+    g.gain.setValueAtTime(0.28, t + 0.24);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.46);
+
+    osc.connect(filter);
+    osc2.connect(filter);
+    filter.connect(g).connect(this.masterGain);
+
+    vibrato.start(t);
+    osc.start(t);
+    osc2.start(t);
+    vibrato.stop(t + 0.47);
+    osc.stop(t + 0.47);
+    osc2.stop(t + 0.47);
   }
 
   playBirdSound(species = 'peacock') {

@@ -3,6 +3,7 @@ import {
   TEMPLATE_SIZE,
   getSpeciesConfig,
   getFeatherAnglesRad,
+  getFeatherRadii,
   traceFeatherLobe,
 } from './birdTemplates.js';
 
@@ -14,8 +15,9 @@ function createFeatherBladeGeometry(species, index) {
   const cfg = getSpeciesConfig(species);
   const angles = getFeatherAnglesRad(species);
   const angleRad = angles[index];
-  const rInnerUV = cfg.featherInnerR - 6;
-  const rOuterUV = cfg.featherOuterR + 6;
+  const radii = getFeatherRadii(cfg, index);
+  const rInnerUV = radii.innerR - 6;
+  const rOuterUV = radii.outerR + 6;
 
   // Species-specific 3D tail dimensions
   const tailDims = {
@@ -97,6 +99,7 @@ function createFeatherBladeGeometry(species, index) {
 function createSingleFeatherTexture(species, tailCanvas, index) {
   const cfg = getSpeciesConfig(species);
   const angles = getFeatherAnglesRad(species);
+  const radii = getFeatherRadii(cfg, index);
   const c = document.createElement('canvas');
   c.width = TEMPLATE_SIZE;
   c.height = TEMPLATE_SIZE;
@@ -107,7 +110,7 @@ function createSingleFeatherTexture(species, tailCanvas, index) {
   ctx.save();
   ctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
   ctx.rotate(ang);
-  traceFeatherLobe(ctx, cfg.featherInnerR - 8, cfg.featherOuterR + 6, cfg.featherMaxHalfW + 4);
+  traceFeatherLobe(ctx, radii.innerR - 8, radii.outerR + 6, cfg.featherMaxHalfW + 4);
   ctx.clip();
   ctx.rotate(-ang);
   ctx.translate(-cfg.tailPivot.x, -cfg.tailPivot.y);

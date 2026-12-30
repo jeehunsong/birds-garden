@@ -1,4 +1,4 @@
-const CACHE_NAME = 'birds-garden-v2';
+const CACHE_NAME = 'birds-garden-v3';
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

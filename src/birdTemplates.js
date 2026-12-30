@@ -61,11 +61,11 @@ export const BIRD_SPECIES = {
     id: 'peahen',
     name: '암컷 공작',
     shortName: '암컷 공작',
-    emoji: '🪶',
+    emoji: '🦚',
     badgeColor: '#9c89b8',
     eggName: '공작알',
     hatchDropText: '우아한 공작알이 내려와요! ✨',
-    hatchWobbleText: '콩콩! 어떤 공작 친구가 나올까? 🪶',
+    hatchWobbleText: '콩콩! 어떤 공작 친구가 나올까? ✨',
     hatchRevealText: '안녕! 우아한 암컷 공작이 태어났어요! 🎉',
     defaultColor: '#c9a66b',
     tailPivot: { x: 512, y: 652 },
@@ -140,6 +140,101 @@ export const BIRD_SPECIES = {
   },
 };
 
+/**
+ * Large, unmistakable storybook SVG icons for all 4 bird species
+ * (zero emoji-font dependency so iPadOS never shows missing-glyph boxes).
+ */
+export const BIRD_ICONS_SVG = {
+  peacock: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <!-- Fanned tail feathers -->
+    <g stroke="#4e3524" stroke-width="2.4" stroke-linejoin="round">
+      <ellipse cx="14" cy="34" rx="7" ry="13" transform="rotate(-55 14 34)" fill="#ff7eb6"/>
+      <ellipse cx="22" cy="21" rx="7" ry="14" transform="rotate(-26 22 21)" fill="#ffd166"/>
+      <ellipse cx="32" cy="17" rx="7.5" ry="15" fill="#4ecdc4"/>
+      <ellipse cx="42" cy="21" rx="7" ry="14" transform="rotate(26 42 21)" fill="#ffd166"/>
+      <ellipse cx="50" cy="34" rx="7" ry="13" transform="rotate(55 50 34)" fill="#ff7eb6"/>
+    </g>
+    <!-- Eye spots -->
+    <circle cx="21" cy="18" r="3" fill="#2b59c3"/>
+    <circle cx="32" cy="13" r="3.4" fill="#ff595e"/>
+    <circle cx="43" cy="18" r="3" fill="#2b59c3"/>
+    <!-- Body & Head -->
+    <ellipse cx="32" cy="46" rx="11" ry="12" fill="#2ec4b6" stroke="#4e3524" stroke-width="2.6"/>
+    <ellipse cx="32" cy="48" rx="6.5" ry="7.5" fill="#80ed99"/>
+    <circle cx="32" cy="34" r="8.5" fill="#2ec4b6" stroke="#4e3524" stroke-width="2.6"/>
+    <!-- Crown -->
+    <path d="M29 26 L27 21 M32 25 L32 20 M35 26 L37 21" stroke="#4e3524" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="27" cy="20" r="2.2" fill="#ffd166" stroke="#4e3524" stroke-width="1.5"/>
+    <circle cx="32" cy="19" r="2.4" fill="#ff6b6b" stroke="#4e3524" stroke-width="1.5"/>
+    <circle cx="37" cy="20" r="2.2" fill="#ffd166" stroke="#4e3524" stroke-width="1.5"/>
+    <!-- Eyes & Beak -->
+    <circle cx="29" cy="33" r="1.9" fill="#2d1e14"/>
+    <circle cx="35" cy="33" r="1.9" fill="#2d1e14"/>
+    <polygon points="30,36 34,36 32,40" fill="#ff9f43" stroke="#4e3524" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>`,
+
+  peahen: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <!-- Gentle shorter 3-feather tail -->
+    <g stroke="#4e3524" stroke-width="2.4" stroke-linejoin="round">
+      <ellipse cx="21" cy="27" rx="6" ry="11" transform="rotate(-32 21 27)" fill="#c9a66b"/>
+      <ellipse cx="32" cy="22" rx="6.5" ry="12" fill="#a3b18a"/>
+      <ellipse cx="43" cy="27" rx="6" ry="11" transform="rotate(32 43 27)" fill="#c9a66b"/>
+    </g>
+    <!-- Graceful Body & Head -->
+    <ellipse cx="32" cy="46" rx="10" ry="11.5" fill="#d4a373" stroke="#4e3524" stroke-width="2.6"/>
+    <ellipse cx="32" cy="48" rx="6" ry="7" fill="#faedcd"/>
+    <circle cx="32" cy="34" r="8" fill="#84a98c" stroke="#4e3524" stroke-width="2.6"/>
+    <!-- Dainty Crown -->
+    <path d="M29.5 26 L28 21.5 M32 25.5 L32 20.5 M34.5 26 L36 21.5" stroke="#4e3524" stroke-width="1.9" stroke-linecap="round"/>
+    <circle cx="28" cy="21" r="2" fill="#e9c46a" stroke="#4e3524" stroke-width="1.4"/>
+    <circle cx="32" cy="20" r="2.2" fill="#ff9ebb" stroke="#4e3524" stroke-width="1.4"/>
+    <circle cx="36" cy="21" r="2" fill="#e9c46a" stroke="#4e3524" stroke-width="1.4"/>
+    <!-- Cute Eyelashes + Eyes & Beak -->
+    <circle cx="29" cy="33.5" r="1.8" fill="#2d1e14"/>
+    <circle cx="35" cy="33.5" r="1.8" fill="#2d1e14"/>
+    <circle cx="26.5" cy="36" r="1.8" fill="#ff8fa3" opacity="0.75"/>
+    <circle cx="37.5" cy="36" r="1.8" fill="#ff8fa3" opacity="0.75"/>
+    <polygon points="30,36 34,36 32,39.5" fill="#ff9f43" stroke="#4e3524" stroke-width="1.6" stroke-linejoin="round"/>
+  </svg>`,
+
+  chicken: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <!-- Red 3-lobe Comb -->
+    <path d="M24 22 C22 14 27 11 30 14 C31 9 36 9 37 14 C40 11 44 15 41 22 Z" fill="#ff595e" stroke="#4e3524" stroke-width="2.4" stroke-linejoin="round"/>
+    <!-- Plump Body & Wings -->
+    <ellipse cx="18" cy="43" rx="6" ry="8" transform="rotate(18 18 43)" fill="#ffb74d" stroke="#4e3524" stroke-width="2.4"/>
+    <ellipse cx="46" cy="43" rx="6" ry="8" transform="rotate(-18 46 43)" fill="#ffb74d" stroke="#4e3524" stroke-width="2.4"/>
+    <ellipse cx="32" cy="45" rx="14" ry="13" fill="#fff0c2" stroke="#4e3524" stroke-width="2.6"/>
+    <!-- Round Head -->
+    <circle cx="32" cy="29" r="10.5" fill="#fff0c2" stroke="#4e3524" stroke-width="2.6"/>
+    <!-- Wattle -->
+    <circle cx="30" cy="38.5" r="2.7" fill="#ff595e" stroke="#4e3524" stroke-width="1.6"/>
+    <circle cx="34" cy="38.5" r="2.7" fill="#ff595e" stroke="#4e3524" stroke-width="1.6"/>
+    <!-- Eyes & Beak -->
+    <circle cx="28" cy="28" r="2.2" fill="#2d1e14"/>
+    <circle cx="36" cy="28" r="2.2" fill="#2d1e14"/>
+    <polygon points="29,31.5 35,31.5 32,36.5" fill="#ff9f43" stroke="#4e3524" stroke-width="1.8" stroke-linejoin="round"/>
+  </svg>`,
+
+  duck: `<svg viewBox="0 0 64 64" aria-hidden="true">
+    <!-- Cute Hair Tuft -->
+    <path d="M32 16 Q29 10 34 11 M32 16 Q36 11 38 14" stroke="#4e3524" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+    <!-- Plump Body & Wings -->
+    <ellipse cx="17" cy="44" rx="6.5" ry="8" transform="rotate(16 17 44)" fill="#ffd166" stroke="#4e3524" stroke-width="2.4"/>
+    <ellipse cx="47" cy="44" rx="6.5" ry="8" transform="rotate(-16 47 44)" fill="#ffd166" stroke="#4e3524" stroke-width="2.4"/>
+    <ellipse cx="32" cy="46" rx="14.5" ry="12.5" fill="#ffe066" stroke="#4e3524" stroke-width="2.6"/>
+    <!-- Big Round Head -->
+    <circle cx="32" cy="27" r="11.5" fill="#ffe066" stroke="#4e3524" stroke-width="2.6"/>
+    <!-- Eyes -->
+    <circle cx="27.5" cy="24.5" r="2.2" fill="#2d1e14"/>
+    <circle cx="36.5" cy="24.5" r="2.2" fill="#2d1e14"/>
+    <circle cx="23.5" cy="28.5" r="2.2" fill="#ff8fa3" opacity="0.72"/>
+    <circle cx="40.5" cy="28.5" r="2.2" fill="#ff8fa3" opacity="0.72"/>
+    <!-- Wide Smiling Orange Duck Bill -->
+    <ellipse cx="32" cy="32.5" rx="9.5" ry="5" fill="#ff8c42" stroke="#4e3524" stroke-width="2.4"/>
+    <path d="M26 32.5 Q32 35.5 38 32.5" stroke="#4e3524" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+  </svg>`,
+};
+
 export function getSpeciesConfig(species = 'peacock') {
   return BIRD_SPECIES[species] || BIRD_SPECIES.peacock;
 }
@@ -147,6 +242,36 @@ export function getSpeciesConfig(species = 'peacock') {
 export function getFeatherAnglesRad(species = 'peacock') {
   const cfg = getSpeciesConfig(species);
   return cfg.featherAnglesDeg.map((d) => (d * Math.PI) / 180);
+}
+
+/**
+ * Per-feather radial bounds so the straight-up center feather above the head
+ * sits cleanly higher than the peacock/peahen crown plumes with zero overlap!
+ */
+export function getFeatherRadii(cfg, index) {
+  const mid = (cfg.featherCount - 1) / 2;
+  if (cfg.id === 'peacock' && index === mid) {
+    return {
+      innerR: cfg.featherInnerR + 34, // 274 -> bottom at y=394, clean gap above crown!
+      outerR: cfg.featherOuterR + 18, // 490 -> top at y=178
+      eyeR: 404,
+      pupilR: 412,
+    };
+  }
+  if (cfg.id === 'peahen' && index === mid) {
+    return {
+      innerR: cfg.featherInnerR + 26,
+      outerR: cfg.featherOuterR + 14,
+      eyeR: 382,
+      pupilR: 390,
+    };
+  }
+  return {
+    innerR: cfg.featherInnerR,
+    outerR: cfg.featherOuterR,
+    eyeR: 382,
+    pupilR: 390,
+  };
 }
 
 /**
@@ -210,9 +335,11 @@ function traceFeatherPupil(ctx, centerR = 390, rx = 22, ry = 18) {
   ctx.closePath();
 }
 
-function traceInnerPetal(ctx, cfg) {
-  const midR = cfg.featherInnerR + (cfg.featherOuterR - cfg.featherInnerR) * 0.64;
-  const rx = (cfg.featherOuterR - cfg.featherInnerR) * 0.22;
+function traceInnerPetal(ctx, cfg, radii = null) {
+  const innerR = radii ? radii.innerR : cfg.featherInnerR;
+  const outerR = radii ? radii.outerR : cfg.featherOuterR;
+  const midR = innerR + (outerR - innerR) * 0.64;
+  const rx = (outerR - innerR) * 0.22;
   const ry = cfg.featherMaxHalfW * 0.42;
   ctx.beginPath();
   ctx.ellipse(midR, 0, rx, ry, 0, 0, Math.PI * 2);
@@ -453,13 +580,15 @@ export function clipToBirdMask(ctx, species = 'peacock', size = TEMPLATE_SIZE) {
   const path = new Path2D();
   const mBase = new DOMMatrix().scale(s, s);
 
-  const lobeBase = buildFeatherLobePath(cfg.featherInnerR, cfg.featherOuterR, cfg.featherMaxHalfW);
-  for (const ang of angles) {
+  for (let i = 0; i < angles.length; i++) {
+    const ang = angles[i];
+    const radii = getFeatherRadii(cfg, i);
+    const lobe = buildFeatherLobePath(radii.innerR, radii.outerR, cfg.featherMaxHalfW);
     const m = new DOMMatrix()
       .scale(s, s)
       .translate(cfg.tailPivot.x, cfg.tailPivot.y)
       .rotate((ang * 180) / Math.PI);
-    path.addPath(lobeBase, m);
+    path.addPath(lobe, m);
   }
 
   // Spread wings (both wound clockwise so nonzero clip never cancels where wing meets body)
@@ -598,18 +727,19 @@ export function drawBirdOutline(
   const drawOrder = getTailDrawOrder(cfg.featherCount);
   for (const i of drawOrder) {
     const ang = angles[i];
+    const radii = getFeatherRadii(cfg, i);
     ctx.save();
     ctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
     ctx.rotate(ang);
 
-    traceFeatherLobe(ctx, cfg.featherInnerR, cfg.featherOuterR, cfg.featherMaxHalfW);
+    traceFeatherLobe(ctx, radii.innerR, radii.outerR, cfg.featherMaxHalfW);
     clearOrFillCurrent();
     ctx.lineWidth = lineWidth;
     ctx.strokeStyle = strokeColor;
     ctx.stroke();
 
     if (cfg.hasEyeSpots) {
-      traceFeatherEye(ctx);
+      traceFeatherEye(ctx, radii.eyeR);
       if (fillWhite) {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
@@ -617,7 +747,7 @@ export function drawBirdOutline(
       ctx.lineWidth = lineWidth * 0.7;
       ctx.stroke();
 
-      traceFeatherPupil(ctx);
+      traceFeatherPupil(ctx, radii.pupilR);
       if (fillWhite) {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
@@ -626,13 +756,13 @@ export function drawBirdOutline(
       ctx.stroke();
 
       ctx.beginPath();
-      ctx.moveTo(250, 0);
-      ctx.lineTo(330, 0);
+      ctx.moveTo(radii.innerR + 10, 0);
+      ctx.lineTo(radii.eyeR - 52, 0);
       ctx.lineWidth = lineWidth * 0.4;
       ctx.strokeStyle = fillWhite ? '#a8927e' : 'rgba(78, 53, 36, 0.35)';
       ctx.stroke();
     } else if (cfg.hasInnerPetal) {
-      traceInnerPetal(ctx, cfg);
+      traceInnerPetal(ctx, cfg, radii);
       if (fillWhite) {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
@@ -643,8 +773,8 @@ export function drawBirdOutline(
     } else {
       // Soft feather shaft accent for duck
       ctx.beginPath();
-      ctx.moveTo(cfg.featherInnerR + 24, 0);
-      ctx.lineTo(cfg.featherOuterR - 42, 0);
+      ctx.moveTo(radii.innerR + 24, 0);
+      ctx.lineTo(radii.outerR - 42, 0);
       ctx.lineWidth = lineWidth * 0.4;
       ctx.strokeStyle = fillWhite ? '#a8927e' : 'rgba(78, 53, 36, 0.3)';
       ctx.stroke();
@@ -855,18 +985,19 @@ export function buildRegionMap(species = 'peacock', size = TEMPLATE_SIZE) {
   // Tail feathers
   const drawOrder = getTailDrawOrder(cfg.featherCount);
   for (const i of drawOrder) {
+    const radii = getFeatherRadii(cfg, i);
     ctx.save();
     ctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
     ctx.rotate(angles[i]);
-    traceFeatherLobe(ctx, cfg.featherInnerR, cfg.featherOuterR, cfg.featherMaxHalfW);
+    traceFeatherLobe(ctx, radii.innerR, radii.outerR, cfg.featherMaxHalfW);
     fillId(1 + i);
     if (cfg.hasEyeSpots) {
-      traceFeatherEye(ctx);
+      traceFeatherEye(ctx, radii.eyeR);
       fillId(8 + i);
-      traceFeatherPupil(ctx);
+      traceFeatherPupil(ctx, radii.pupilR);
       fillId(15 + i);
     } else if (cfg.hasInnerPetal) {
-      traceInnerPetal(ctx, cfg);
+      traceInnerPetal(ctx, cfg, radii);
       fillId(8 + i);
     }
     ctx.restore();
@@ -1089,17 +1220,18 @@ export function extractBirdTextures(species = 'peacock', sourceCanvas) {
 
   const drawOrder = getTailDrawOrder(cfg.featherCount);
   for (const i of drawOrder) {
+    const radii = getFeatherRadii(cfg, i);
     tctx.save();
     tctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
     tctx.rotate(angles[i]);
-    traceFeatherLobe(tctx, cfg.featherInnerR - 4, cfg.featherOuterR + 4, cfg.featherMaxHalfW + 2);
+    traceFeatherLobe(tctx, radii.innerR - 4, radii.outerR + 4, cfg.featherMaxHalfW + 2);
     tctx.clip();
     tctx.rotate(-angles[i]);
     tctx.translate(-cfg.tailPivot.x, -cfg.tailPivot.y);
     tctx.drawImage(baseCanvas, 0, 0);
     tctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
     tctx.rotate(angles[i]);
-    traceFeatherLobe(tctx, cfg.featherInnerR - 4, cfg.featherOuterR + 4, cfg.featherMaxHalfW + 2);
+    traceFeatherLobe(tctx, radii.innerR - 4, radii.outerR + 4, cfg.featherMaxHalfW + 2);
     tctx.lineWidth = 12;
     tctx.strokeStyle = OUTLINE_COLOR;
     tctx.stroke();
@@ -1206,16 +1338,17 @@ export function createSampleBirdCanvas(species = 'peacock', variant = 0) {
     ];
     const p = palettes[variant % palettes.length];
     for (const i of drawOrder) {
+      const radii = getFeatherRadii(cfg, i);
       ctx.save();
       ctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
       ctx.rotate(angles[i]);
-      traceFeatherLobe(ctx, cfg.featherInnerR, cfg.featherOuterR, cfg.featherMaxHalfW);
+      traceFeatherLobe(ctx, radii.innerR, radii.outerR, cfg.featherMaxHalfW);
       ctx.fillStyle = p.lobes[i];
       ctx.fill();
-      traceFeatherEye(ctx);
+      traceFeatherEye(ctx, radii.eyeR);
       ctx.fillStyle = p.eyes[i];
       ctx.fill();
-      traceFeatherPupil(ctx);
+      traceFeatherPupil(ctx, radii.pupilR);
       ctx.fillStyle = p.pupils[i];
       ctx.fill();
       ctx.restore();
@@ -1254,13 +1387,14 @@ export function createSampleBirdCanvas(species = 'peacock', variant = 0) {
     ];
     const p = palettes[variant % palettes.length];
     for (const i of drawOrder) {
+      const radii = getFeatherRadii(cfg, i);
       ctx.save();
       ctx.translate(cfg.tailPivot.x, cfg.tailPivot.y);
       ctx.rotate(angles[i]);
-      traceFeatherLobe(ctx, cfg.featherInnerR, cfg.featherOuterR, cfg.featherMaxHalfW);
+      traceFeatherLobe(ctx, radii.innerR, radii.outerR, cfg.featherMaxHalfW);
       ctx.fillStyle = p.lobes[i];
       ctx.fill();
-      traceInnerPetal(ctx, cfg);
+      traceInnerPetal(ctx, cfg, radii);
       ctx.fillStyle = p.petals[i];
       ctx.fill();
       ctx.restore();

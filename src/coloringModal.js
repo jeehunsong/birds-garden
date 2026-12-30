@@ -2,6 +2,7 @@ import {
   TEMPLATE_SIZE,
   BIRD_SPECIES_LIST,
   BIRD_SPECIES,
+  BIRD_ICONS_SVG,
   clipToBirdMask,
   drawBirdOutline,
   buildRegionMap,
@@ -75,14 +76,15 @@ export class ColoringModal {
                 const sp = BIRD_SPECIES[id];
                 return `
                   <button
-                    class="species-chip ${id === this.species ? 'active' : ''}"
+                    class="species-chip species-chip-icon-only ${id === this.species ? 'active' : ''}"
                     data-species="${id}"
                     type="button"
                     role="tab"
+                    aria-label="${sp.name}"
+                    title="${sp.name}"
                     aria-selected="${id === this.species ? 'true' : 'false'}"
                   >
-                    <span aria-hidden="true">${sp.emoji}</span>
-                    <span>${sp.shortName}</span>
+                    ${BIRD_ICONS_SVG[id]}
                   </button>`;
               }).join('')}
             </div>

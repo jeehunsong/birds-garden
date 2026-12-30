@@ -7,8 +7,6 @@ import {
 import { SoundEngine } from './soundEngine.js';
 import { GardenScene } from './gardenScene.js';
 import { ColoringModal } from './coloringModal.js';
-import { ScannerModal } from './scannerModal.js';
-import { PrintModal } from './printTemplate.js';
 
 const sound = new SoundEngine();
 
@@ -17,28 +15,14 @@ const gardenContainer = document.getElementById('garden-container');
 const countText = document.getElementById('bird-count-text');
 const hatchToast = document.getElementById('hatch-toast');
 const hatchToastText = document.getElementById('hatch-toast-text');
-const chooserModal = document.getElementById('chooser-modal');
 const btnAdd = document.getElementById('btn-add-bird');
-const btnCloseChooser = document.getElementById('btn-close-chooser');
-const btnOpenDraw = document.getElementById('btn-open-draw');
-const btnOpenScan = document.getElementById('btn-open-scan');
-const btnOpenPrint = document.getElementById('btn-open-print');
 const btnReset = document.getElementById('btn-reset-garden');
 const btnSound = document.getElementById('btn-sound-toggle');
 const iconSoundOn = document.getElementById('icon-sound-on');
 const iconSoundOff = document.getElementById('icon-sound-off');
-const speciesCards = document.querySelectorAll('#chooser-species-grid .species-card');
 
-let selectedSpecies = 'peacock';
-
-function setSelectedSpecies(species) {
-  selectedSpecies = species;
-  speciesCards.forEach((card) => {
-    const active = card.dataset.species === species;
-    card.classList.toggle('active', active);
-    card.setAttribute('aria-pressed', active ? 'true' : 'false');
-  });
-}
+// Default to male peacock, then remember whichever bird was last added!
+let lastAddedSpecies = 'peacock';
 
 function buildStarterFlock(variant = 0) {
   return BIRD_SPECIES_LIST.map((sp) =>
@@ -64,72 +48,26 @@ const garden = new GardenScene(gardenContainer, sound, {
 // Start with 1 pre-painted bird of each of the 4 species (4 total!)
 garden.resetGarden(buildStarterFlock(0));
 
-// Callback when a child finishes drawing OR scanning any bird
+// Callback when a child finishes drawing a bird
 function handleNewBird(textures) {
-  chooserModal.classList.add('hidden');
+  if (textures?.species) {
+    lastAddedSpecies = textures.species;
+  }
   garden.spawnBirdWithHatch(textures);
 }
 
-// Mount studio modals
+// Mount Coloring Studio modal
 const coloringModal = new ColoringModal(
   document.getElementById('coloring-root'),
   sound,
   handleNewBird
 );
-const scannerModal = new ScannerModal(
-  document.getElementById('scanner-root'),
-  sound,
-  handleNewBird
-);
-const printModal = new PrintModal(
-  document.getElementById('print-root'),
-  sound
-);
 
-// Species selection inside unified Chooser modal
-speciesCards.forEach((card) => {
-  card.addEventListener('click', () => {
-    sound.unlock();
-    sound.playPop(1.12);
-    setSelectedSpecies(card.dataset.species);
-  });
-});
-
-// HUD Interactions
+// HUD Interactions — tap '+' to open Coloring Studio directly on last added bird (default: peacock)
 btnAdd.addEventListener('click', () => {
   sound.unlock();
   sound.playPop(1.1);
-  chooserModal.classList.remove('hidden');
-});
-
-btnCloseChooser.addEventListener('click', () => {
-  sound.playPop(0.85);
-  chooserModal.classList.add('hidden');
-});
-
-chooserModal.addEventListener('click', (e) => {
-  if (e.target === chooserModal) {
-    sound.playPop(0.85);
-    chooserModal.classList.add('hidden');
-  }
-});
-
-btnOpenDraw.addEventListener('click', () => {
-  sound.playPop(1.15);
-  chooserModal.classList.add('hidden');
-  coloringModal.open(selectedSpecies);
-});
-
-btnOpenScan.addEventListener('click', () => {
-  sound.playPop(1.15);
-  chooserModal.classList.add('hidden');
-  scannerModal.open(selectedSpecies);
-});
-
-btnOpenPrint.addEventListener('click', () => {
-  sound.playPop(1.15);
-  chooserModal.classList.add('hidden');
-  printModal.open(selectedSpecies);
+  coloringModal.open(lastAddedSpecies);
 });
 
 btnSound.addEventListener('click', () => {
@@ -153,10 +91,10 @@ btnReset.addEventListener('click', () => {
 window.__birdsGarden = {
   getCount: () => garden.birds.length,
   getSpeciesList: () => garden.birds.map((b) => b.species),
-  openDraw: (sp = 'peacock') => coloringModal.open(sp),
-  openScan: (sp = 'peacock') => scannerModal.open(sp),
-  openPrint: (sp = 'peacock') => printModal.open(sp),
+  getLastAddedSpecies: () => lastAddedSpecies,
+  openDraw: (sp = lastAddedSpecies) => coloringModal.open(sp),
   spawnSampleHatch: (species = 'duck', variant = 0) => {
+    lastAddedSpecies = species;
     const tex = extractBirdTextures(species, createSampleBirdCanvas(species, variant));
     garden.spawnBirdWithHatch(tex);
   },
