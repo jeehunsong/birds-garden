@@ -1145,7 +1145,7 @@ function samplePalette(sourceCanvas, cfg) {
     bc.y - bc.ry * 0.72,
     bc.x + bc.rx * 0.72,
     bc.y + bc.ry * 0.72,
-    cfg.defaultColor,
+    '#ffffff',
     false
   );
   const accentHex = accent ? rgbToHex(accent[0], accent[1], accent[2]) : cfg.badgeColor;
@@ -1169,20 +1169,20 @@ export function extractBirdTextures(species = 'peacock', sourceCanvas) {
     hc.y - hc.r * 0.72,
     hc.x + hc.r * 0.65,
     headY1,
-    bodyHex,
+    '#ffffff',
     false
   );
 
   const [lx, ly, lw, lh] = cfg.wingBoxL;
   const [rx, ry, rw, rh] = cfg.wingBoxR;
-  const wingLeftColor = sampleBoxColor(sourceCanvas, lx + 16, ly + 16, lx + lw - 16, ly + lh - 16, accentHex);
-  const wingRightColor = sampleBoxColor(sourceCanvas, rx + 16, ry + 16, rx + rw - 16, ry + rh - 16, accentHex);
+  const wingLeftColor = sampleBoxColor(sourceCanvas, lx + 16, ly + 16, lx + lw - 16, ly + lh - 16, '#ffffff');
+  const wingRightColor = sampleBoxColor(sourceCanvas, rx + 16, ry + 16, rx + rw - 16, ry + rh - 16, '#ffffff');
 
-  // Sample newly colorable signature accents!
-  let crestColor = accentHex;
-  let combColor = '#ff595e';
-  let wattleColor = '#ff595e';
-  let billColor = '#ff9f43';
+  // Sample newly colorable signature accents! (Keep white when left uncolored.)
+  let crestColor = '#ffffff';
+  let combColor = '#ffffff';
+  let wattleColor = '#ffffff';
+  let billColor = '#ffffff';
 
   if (cfg.id === 'peacock' || cfg.id === 'peahen') {
     const plumes = getCrownPlumes(cfg.id);
@@ -1193,13 +1193,13 @@ export function extractBirdTextures(species = 'peacock', sourceCanvas) {
       mid.cy - mid.ry * 0.7,
       mid.cx + mid.rx * 0.7,
       mid.cy + mid.ry * 0.7,
-      cfg.id === 'peahen' ? '#e9c46a' : '#ffd166'
+      '#ffffff'
     );
   } else if (cfg.id === 'chicken') {
-    combColor = sampleBoxColor(sourceCanvas, 474, 434, 550, 494, '#ff595e');
-    wattleColor = sampleBoxColor(sourceCanvas, 488, 602, 536, 632, combColor);
+    combColor = sampleBoxColor(sourceCanvas, 474, 434, 550, 494, '#ffffff');
+    wattleColor = sampleBoxColor(sourceCanvas, 488, 602, 536, 632, '#ffffff');
   } else if (cfg.id === 'duck') {
-    billColor = sampleBoxColor(sourceCanvas, 468, 562, 556, 610, '#ff9f43');
+    billColor = sampleBoxColor(sourceCanvas, 468, 562, 556, 610, '#ffffff');
   }
 
   // Build normalized 1024×1024 composite with white paper base
