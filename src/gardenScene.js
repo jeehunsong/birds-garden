@@ -765,7 +765,7 @@ export class GardenScene {
     const candidates = [...this.birds]
       .filter((b) => b.state !== 'greeting' && b.state !== 'courtship')
       .sort((a, b) => a.group.position.distanceTo(target.mesh.position) - b.group.position.distanceTo(target.mesh.position));
-    candidates.slice(0, 2).forEach((b, idx) => {
+    candidates.slice(0, spawned.length).forEach((b, idx) => {
       b.assignBerry(spawned[idx % spawned.length]);
     });
   }
@@ -1085,6 +1085,33 @@ export class GardenScene {
         b.mesh.geometry.dispose();
         b.mesh.material.dispose();
         this.berries.splice(i, 1);
+      }
+    }
+
+    // Assign any remaining uneaten, untargeted berries to idle/wandering birds
+    if (this.berries.length > 0) {
+      const targeted = new Set();
+      for (const bird of this.birds) {
+        if (bird.targetBerry && !bird.targetBerry.eaten) {
+          targeted.add(bird.targetBerry);
+        }
+      }
+      const availableBirds = this.birds.filter((bird) => bird.state === 'wander' || bird.state === 'idle');
+      for (const berry of this.berries) {
+        if (availableBirds.length === 0) break;
+        if (berry.eaten || targeted.has(berry)) continue;
+        let bestIdx = 0;
+        let bestDist = Infinity;
+        for (let i = 0; i < availableBirds.length; i++) {
+          const d = availableBirds[i].group.position.distanceTo(berry.mesh.position);
+          if (d < bestDist) {
+            bestDist = d;
+            bestIdx = i;
+          }
+        }
+        const [chosen] = availableBirds.splice(bestIdx, 1);
+        chosen.assignBerry(berry);
+        targeted.add(berry);
       }
     }
 
