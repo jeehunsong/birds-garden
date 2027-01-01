@@ -385,6 +385,23 @@ export class SoundEngine {
     osc.stop(t + 0.15);
   }
 
+  playDrink() {
+    if (!this._ready()) return;
+    const t = this.ctx.currentTime;
+    // Soft cute water sip ("꿀꺽 / 콕")
+    const osc = this.ctx.createOscillator();
+    const g = this.ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(380, t);
+    osc.frequency.exponentialRampToValueAtTime(720, t + 0.075);
+    g.gain.setValueAtTime(0.001, t);
+    g.gain.linearRampToValueAtTime(0.11, t + 0.015);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+    osc.connect(g).connect(this.masterGain);
+    osc.start(t);
+    osc.stop(t + 0.12);
+  }
+
   playBerryDrop() {
     if (!this._ready()) return;
     const t = this.ctx.currentTime;

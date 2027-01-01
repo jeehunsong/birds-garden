@@ -616,6 +616,25 @@ export class GardenScene {
     );
   }
 
+  pickPondShoreTarget(padding = 0.62) {
+    const rx = (POND_RADIUS + padding) * POND_SCALE_X;
+    const rz = (POND_RADIUS + padding) * POND_SCALE_Z;
+    const towardMeadow = Math.atan2(-POND_CENTER.y, -POND_CENTER.x);
+    for (let tries = 0; tries < 24; tries++) {
+      const a = towardMeadow + (Math.random() - 0.5) * Math.PI * 1.15;
+      const x = POND_CENTER.x + Math.cos(a) * rx;
+      const z = POND_CENTER.y + Math.sin(a) * rz;
+      if (Math.hypot(x, z) <= 7.45) {
+        return new THREE.Vector3(x, 0, z);
+      }
+    }
+    return new THREE.Vector3(
+      POND_CENTER.x + Math.cos(towardMeadow) * rx,
+      0,
+      POND_CENTER.y + Math.sin(towardMeadow) * rz
+    );
+  }
+
   pickWanderTarget(species = 'peacock') {
     if (species === 'duck' && Math.random() < 0.35) {
       return this.pickPondTarget();
@@ -1073,6 +1092,8 @@ export class GardenScene {
     const ctx = {
       pickWanderTarget: (sp) => this.pickWanderTarget(sp),
       pickPondTarget: () => this.pickPondTarget(),
+      pickPondShoreTarget: () => this.pickPondShoreTarget(),
+      pondCenter: POND_CENTER,
       isPointInPond: (x, z, pad) => this.isPointInPond(x, z, pad),
       allBirds: this.birds,
       berries: this.berries,
@@ -1081,6 +1102,7 @@ export class GardenScene {
         this._spawnBurst(berry.mesh.position.clone().add(new THREE.Vector3(0, 0.3, 0)), '#ffd166', 10, 'heart');
       },
       onPeckSound: () => this.sound.playPeck(),
+      onDrinkSound: () => this.sound.playDrink(),
       onWaterRipple: (pos) => this._spawnWaterRipple(pos),
       onWaterSplash: () => this.sound.playWaterSplash(),
       onCourtship: (male, female) => {

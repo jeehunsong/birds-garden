@@ -152,7 +152,7 @@ export class Bird3D {
     this.group.scale.setScalar(this.baseScale);
 
     // Animation & AI state
-    this.state = 'wander'; // 'wander' | 'idle' | 'strut' | 'greeting' | 'seekBerry' | 'peck' | 'scratch' | 'swim' | 'courtship' | 'admire'
+    this.state = 'wander'; // 'wander' | 'idle' | 'strut' | 'greeting' | 'seekBerry' | 'peck' | 'scratch' | 'swim' | 'courtship' | 'admire' | 'goDrink' | 'drink'
     this.stateTimer = 2 + Math.random() * 2;
     this.fanOpen = this.species === 'peacock' ? 0.28 : 0.35;
     this.targetFanOpen = this.fanOpen;
@@ -169,6 +169,9 @@ export class Bird3D {
     this.peckTimer = 0;
     this.courtshipCooldown = 4 + Math.random() * 6;
     this.courtshipPartner = null;
+    this.drinkCooldown = 4 + Math.random() * 6;
+    this.drinkTimer = 0;
+    this.drinkSipCount = 0;
     this.isInWater = false;
     this.rippleTimer = 0;
     this.swimAngle = Math.random() * Math.PI * 2;
@@ -617,15 +620,47 @@ export class Bird3D {
     this.targetFanOpen = 0.2;
   }
 
+  _startDrinking() {
+    this.state = 'drink';
+    this.stateTimer = 2.65;
+    this.drinkSipCount = 0;
+    this.drinkTimer = 0.42;
+    this.targetFanOpen = 0.22;
+    this.targetBerry = null;
+  }
+
+  _pickAwayFromPondTarget(pondCenter, pickWanderTarget) {
+    if (pondCenter) {
+      const baseAngle = Math.atan2(
+        this.group.position.z - pondCenter.y,
+        this.group.position.x - pondCenter.x
+      );
+      const a = baseAngle + (Math.random() - 0.5) * 1.1;
+      const dist = 2.4 + Math.random() * 1.8;
+      let tx = this.group.position.x + Math.cos(a) * dist;
+      let tz = this.group.position.z + Math.sin(a) * dist;
+      const r = Math.hypot(tx, tz);
+      if (r > 7.2) {
+        tx *= 7.2 / r;
+        tz *= 7.2 / r;
+      }
+      return new THREE.Vector3(tx, 0, tz);
+    }
+    return pickWanderTarget(this.species);
+  }
+
   update(dt, elapsed, ctx) {
     const {
       pickWanderTarget,
       pickPondTarget,
+      pickPondShoreTarget,
+      pondCenter,
       isPointInPond,
       allBirds,
       berries,
       onBerryEaten,
       onPeckSound,
+      onDrinkSound,
       onWaterRipple,
       onWaterSplash,
       onCourtship,
@@ -633,6 +668,7 @@ export class Bird3D {
 
     this.stateTimer -= dt;
     this.courtshipCooldown = Math.max(0, this.courtshipCooldown - dt);
+    this.drinkCooldown = Math.max(0, this.drinkCooldown - dt);
 
     let moveSpeed = 0;
     let desiredYaw = this.group.rotation.y;
@@ -760,6 +796,50 @@ export class Bird3D {
           this.triggerShowOff(1.5);
         }
       }
+    } else if (this.state === 'goDrink' && this.species !== 'duck') {
+      this.targetFanOpen = 0.24;
+      const dx = this.targetPos.x - this.group.position.x;
+      const dz = this.targetPos.z - this.group.position.z;
+      const dist = Math.hypot(dx, dz);
+      if (dist < 0.55) {
+        this._startDrinking();
+      } else if (this.stateTimer <= 0) {
+        this.state = 'wander';
+        this.stateTimer = 3 + Math.random() * 2;
+        this.targetPos.copy(pickWanderTarget(this.species));
+      } else {
+        desiredYaw = Math.atan2(dx, dz);
+        moveSpeed = this.species === 'chicken' ? 1.25 : 1.15;
+      }
+    } else if (this.state === 'drink' && this.species !== 'duck') {
+      this.targetFanOpen = 0.22;
+      if (pondCenter) {
+        const dx = pondCenter.x - this.group.position.x;
+        const dz = pondCenter.y - this.group.position.z;
+        desiredYaw = Math.atan2(dx, dz);
+      }
+      this.drinkTimer -= dt;
+      if (this.drinkTimer <= 0 && this.drinkSipCount < 2) {
+        this.drinkSipCount++;
+        this.drinkTimer = 0.72;
+        if (onDrinkSound) onDrinkSound();
+        if (onWaterRipple && pondCenter) {
+          const toPondX = pondCenter.x - this.group.position.x;
+          const toPondZ = pondCenter.y - this.group.position.z;
+          const len = Math.hypot(toPondX, toPondZ) || 1;
+          onWaterRipple(new THREE.Vector3(
+            this.group.position.x + (toPondX / len) * 0.82,
+            0,
+            this.group.position.z + (toPondZ / len) * 0.82
+          ));
+        }
+      }
+      if (this.stateTimer <= 0) {
+        this.drinkCooldown = 12 + Math.random() * 10;
+        this.state = 'wander';
+        this.stateTimer = 3.5 + Math.random() * 2.5;
+        this.targetPos.copy(this._pickAwayFromPondTarget(pondCenter, pickWanderTarget));
+      }
     } else if (this.state === 'idle') {
       this.targetFanOpen = 0.34;
       if (this.stateTimer <= 0) {
@@ -768,11 +848,15 @@ export class Bird3D {
           this.state = 'swim';
           this.stateTimer = 6.5 + Math.random() * 4.5;
           this.targetPos.copy(pickPondTarget());
-        } else if (this.species === 'chicken' && roll < 0.45) {
+        } else if (this.species !== 'duck' && this.drinkCooldown <= 0 && pickPondShoreTarget && roll < 0.28) {
+          this.state = 'goDrink';
+          this.stateTimer = 10;
+          this.targetPos.copy(pickPondShoreTarget());
+        } else if (this.species === 'chicken' && roll < 0.62) {
           this.state = 'scratch';
           this.stateTimer = 2.2 + Math.random() * 1.4;
           this.peckTimer = 0.2;
-        } else if (this.species === 'peacock' && roll < 0.32) {
+        } else if (this.species === 'peacock' && roll < 0.52) {
           this.triggerShowOff(2.4);
         } else {
           this.state = 'wander';
@@ -815,9 +899,13 @@ export class Bird3D {
       const nextX = this.group.position.x + (fwdX * moveSpeed + sepX) * dt;
       const nextZ = this.group.position.z + (fwdZ * moveSpeed + sepZ) * dt;
 
-      // Non-duck birds stay cleanly outside the pond!
+      // Non-duck birds stay cleanly outside the pond and drink at the shoreline!
       if (this.species !== 'duck' && isPointInPond(nextX, nextZ, 0.45)) {
-        this.targetPos.copy(pickWanderTarget(this.species));
+        if (this.state === 'goDrink' || (this.state === 'wander' && this.drinkCooldown <= 0)) {
+          this._startDrinking();
+        } else {
+          this.targetPos.copy(this._pickAwayFromPondTarget(pondCenter, pickWanderTarget));
+        }
       } else {
         this.group.position.x = nextX;
         this.group.position.z = nextZ;
@@ -923,6 +1011,28 @@ export class Bird3D {
         this.neckPivot.rotation.x = 0.58 + peckWave * 0.5;
         if (this.species !== 'duck') {
           this.lowerBeak.rotation.x = Math.PI / 2 + 0.65;
+        }
+      } else if (this.state === 'drink') {
+        // Two gentle sips aligned with sound/ripple at ~0.42s and ~1.14s, then a cute head-tilt swallow!
+        const drinkElapsed = 2.65 - this.stateTimer;
+        let sipPhase = 0;
+        if (drinkElapsed >= 0.15 && drinkElapsed <= 0.70) {
+          sipPhase = Math.sin(((drinkElapsed - 0.15) / 0.55) * Math.PI);
+        } else if (drinkElapsed >= 0.87 && drinkElapsed <= 1.42) {
+          sipPhase = Math.sin(((drinkElapsed - 0.87) / 0.55) * Math.PI);
+        }
+        if (drinkElapsed < 1.60) {
+          this.neckPivot.rotation.x = 0.25 + sipPhase * 0.85;
+          if (this.species !== 'duck') {
+            this.lowerBeak.rotation.x = Math.PI / 2 + 0.42 + sipPhase * 0.28;
+          }
+        } else {
+          // Swallow tilt upward
+          const swallowT = Math.min(1, (drinkElapsed - 1.60) / 0.90);
+          this.neckPivot.rotation.x = -0.24 * Math.sin(swallowT * Math.PI);
+          if (this.species !== 'duck') {
+            this.lowerBeak.rotation.x = Math.PI / 2 + 0.4;
+          }
         }
       } else if (this.state === 'strut' || this.state === 'greeting' || this.state === 'courtship') {
         this.neckPivot.rotation.x = -0.12 + Math.sin(elapsed * 7) * 0.06;
